@@ -127,8 +127,7 @@ namespace API.Common
                     {
                         Code = AppRoles.BcDiemCtkhExcel,
                         Name = "Xuất Excel điểm CTKH",
-                        Description = "Mã quyền xuất Excel điểm CTKH (tương thích dữ liệu hiện có trong hệ thống).",
-                        Note = "API báo cáo cũ hiện kiểm tra theo quyền BC_DIEM_CTKH."
+                        Description = "Mã quyền xuất Excel điểm CTKH"
                     }
                 }
             },
