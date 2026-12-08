@@ -76,18 +76,31 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   private filterNavItemsByRole(): INavDataExtended[] {
-    const userInfo = this.authService.getUserInfo();
-    // const userRoles = userInfo?.roles?.split(',').map((r: string) => r.trim()) || [];
-    const userRoles = userInfo?.roles || [];
-    return navItems.filter(item => {
-      let tempParent = item;
-      if(tempParent.children && tempParent.children.length > 0){
-        tempParent.children = tempParent.children.filter(child => {
-          return child.roles?.some(role => role === 'all' || userRoles.includes(role));
-        });
+    const result: INavDataExtended[] = [];
+    for (const item of navItems) {
+      const parentAllowed = item.roles?.some(
+        role => role === 'all' || this.authService.hasRole(role)
+      );
+      if (!parentAllowed) {
+        continue;
       }
-      return tempParent.roles?.some(role => role === 'all' || userRoles.includes(role));
-    });
+
+      if (item.children && item.children.length > 0) {
+        const visibleChildren = item.children
+          .filter(child =>
+            child.roles?.some(role => role === 'all' || this.authService.hasRole(role))
+          )
+          .map(child => ({ ...child }));
+
+        if (visibleChildren.length === 0) {
+          continue;
+        }
+        result.push({ ...item, children: visibleChildren });
+      } else {
+        result.push({ ...item });
+      }
+    }
+    return result;
   }
 
   ngOnInit() {

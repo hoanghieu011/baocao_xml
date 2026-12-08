@@ -37,6 +37,24 @@ export class AuthService {
       })
     );
   }
+  private normalizeRoles(rawRoles: unknown): string[] {
+    if (!rawRoles) {
+      return [];
+    }
+    if (Array.isArray(rawRoles)) {
+      return rawRoles
+        .map((r) => String(r ?? '').trim())
+        .filter((r) => r.length > 0);
+    }
+    if (typeof rawRoles === 'string') {
+      return rawRoles
+        .split(',')
+        .map((r) => r.trim())
+        .filter((r) => r.length > 0);
+    }
+    return [];
+  }
+
   getUserInfo(): any {
     const token = localStorage.getItem('token');
     if (!token) return null;
@@ -52,21 +70,36 @@ export class AuthService {
         CSYTID: decodedToken.CSYTID,
         STATUS: decodedToken.STATUS,
         NOTE: decodedToken.NOTE,
-        roles: decodedToken.ROLE,
+        roles: this.normalizeRoles(decodedToken.ROLE),
       };
     } catch (error) {
       return null;
     }
   }
 
-  getRole(): string | null {
+  getRoles(): string[] {
     const userInfo = this.getUserInfo();
-    return userInfo?.roles || null;
+    return Array.isArray(userInfo?.roles) ? userInfo.roles : [];
+  }
+
+  getRole(): string | null {
+    const roles = this.getRoles();
+    return roles.length > 0 ? roles.join(',') : null;
   }
 
   hasRole(role: string): boolean {
-    const userRoles = this.getRole()?.split(',') || [];
-    return userRoles.includes(role);
+    if (!role) return false;
+    return this.getRoles().includes(role);
+  }
+
+  hasAnyRole(roles: string[] | undefined): boolean {
+    if (!roles || roles.length === 0) return false;
+    const userRoles = this.getRoles();
+    return roles.some((role) => role === '' || role === 'all' || userRoles.includes(role));
+  }
+
+  isAdmin(): boolean {
+    return this.hasRole('ADMIN');
   }
 
   public redirectBasedOnRole() {

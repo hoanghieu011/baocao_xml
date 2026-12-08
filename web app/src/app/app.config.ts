@@ -1,4 +1,5 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authSessionInterceptor } from './services/auth-session.interceptor';
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {
@@ -87,7 +88,7 @@ export const appConfig: ApplicationConfig = {
     { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
     IconSetService,
     provideAnimations(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authSessionInterceptor])),
     provideAnimationsAsync()
   ]
 };

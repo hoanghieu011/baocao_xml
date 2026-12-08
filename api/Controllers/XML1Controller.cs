@@ -27,7 +27,7 @@ namespace API.Controllers
         /// Tra cứu danh sách bệnh nhân.
         /// </summary>
         /// <returns>Trả về danh sách bệnh nhân.</returns>
-        [Authorize]
+        [Authorize(Roles = "DS_BENHNHAN, ADMIN")]
         [HttpPost("ds_benh_nhan")]
         public async Task<ActionResult<object>> GetDsBenhNhan([FromBody] DsBenhNhanRequest req)
         {
