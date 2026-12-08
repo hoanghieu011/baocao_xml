@@ -1,0 +1,551 @@
+<c-toaster placement="top-end" class="p-3">
+  <c-toast *ngFor="let t of toasts" [visible]="t.visible" [color]="t.color" class="text-white">
+    <c-toast-body>
+      {{ t.message }}
+    </c-toast-body>
+  </c-toast>
+</c-toaster>
+
+<div class="card">
+  <div class="card-body">
+    <!-- Thanh lọc trên cùng chuẩn CoreUI / Bootstrap của hệ thống -->
+    <div class="row g-2 align-items-end mb-3">
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Cơ sở</label>
+        <select class="form-select form-select-sm" disabled>
+          <option>{{ metadata?.tenBenhVien || (metadata ? 'CSYT #' + metadata.csytId : 'Đang tải...') }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small mb-1">Khoa</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filterKhoaId" (ngModelChange)="loadData(true)">
+          <option [ngValue]="null">-- Chọn tất cả --</option>
+          <option *ngFor="let k of metadata?.dsKhoa" [ngValue]="k.orgId">
+            {{ k.orgName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small mb-1">Loại tài khoản</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filterUserLevel" (ngModelChange)="loadData(true)">
+          <option [ngValue]="null">-- Tất cả --</option>
+          <option *ngFor="let lv of metadata?.userLevels" [ngValue]="lv.value">
+            {{ lv.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small mb-1">Trạng thái</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filterStatus" (ngModelChange)="loadData(true)">
+          <option [ngValue]="null">-- Tất cả --</option>
+          <option *ngFor="let st of metadata?.statuses" [ngValue]="st.value">
+            {{ st.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-2 text-md-end">
+        <span class="fw-semibold text-primary small">Quản lý tài khoản</span>
+      </div>
+    </div>
+
+    <!-- Bố cục 2 cột chia đều 5-5: Trái (Danh sách) - Phải (Chi tiết 2 tab) -->
+    <div class="row g-3">
+      <!-- Cột trái: Danh sách tài khoản -->
+      <div class="col-12 col-lg-6">
+        <div class="card h-100 account-list-card">
+          <div class="card-header panel-header py-2 d-flex align-items-center justify-content-between">
+            <span class="fw-semibold">
+              <i class="bi bi-list-ul me-1"></i>Danh sách tài khoản
+            </span>
+            <span class="small">{{ totalRecords | number }} tài khoản</span>
+          </div>
+
+          <div class="table-responsive table-wrapper">
+            <table [cBorder]="1" borderColor="primary" bordered cTable class="table-sm mb-0 account-table">
+              <thead class="text-center align-middle">
+                <tr class="table-header-row">
+                  <th style="width: 140px">Tên đăng nhập</th>
+                  <th style="width: 145px">Họ và tên</th>
+                  <th style="width: 155px">Khoa / Cán bộ</th>
+                  <th style="width: 115px">Loại TK</th>
+                  <th style="width: 85px">Trạng thái</th>
+                </tr>
+                <tr class="table-filter-row">
+                  <th>
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="colFilterUserName"
+                        placeholder="Lọc..." />
+                      <button type="button" class="btn btn-outline-secondary btn-sm px-1"
+                        (click)="clearColumnFilter('userName')" title="Xóa lọc">×</button>
+                    </div>
+                  </th>
+                  <th>
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="colFilterFullName"
+                        placeholder="Lọc..." />
+                      <button type="button" class="btn btn-outline-secondary btn-sm px-1"
+                        (click)="clearColumnFilter('fullName')" title="Xóa lọc">×</button>
+                    </div>
+                  </th>
+                  <th>
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="colFilterKhoa"
+                        placeholder="Khoa..." />
+                      <button type="button" class="btn btn-outline-secondary btn-sm px-1"
+                        (click)="clearColumnFilter('khoa')" title="Xóa lọc">×</button>
+                    </div>
+                  </th>
+                  <th>
+                    <div class="input-group input-group-sm">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="colFilterRole"
+                        placeholder="Quyền..." />
+                      <button type="button" class="btn btn-outline-secondary btn-sm px-1"
+                        (click)="clearColumnFilter('role')" title="Xóa lọc">×</button>
+                    </div>
+                  </th>
+                  <th class="text-center">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="resetAllFilters()"
+                      title="Đặt lại bộ lọc">
+                      <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of displayedAccounts" (click)="selectUser(item)" class="account-row"
+                  [class.row-selected]="selectedUser?.userId === item.userId" [class.row-locked]="item.status !== 1">
+                  <td>
+                    <div class="fw-semibold text-break">{{ item.userName }}</div>
+                    <span *ngIf="item.isCurrentUser"
+                      class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1">
+                      Đang đăng nhập
+                    </span>
+                  </td>
+                  <td>{{ item.fullName || '-' }}</td>
+                  <td>
+                    <div>{{ item.tenKhoa || '-' }}</div>
+                    <div class="small text-muted" *ngIf="item.officerName">{{ item.officerName }}</div>
+                  </td>
+                  <td>
+                    <div>{{ item.tenLoaiTaiKhoan }}</div>
+                    <div class="small text-muted">
+                      {{ item.roles.includes('ADMIN') ? 'Toàn quyền (ADMIN)' : item.roles.length + ' quyền' }}
+                    </div>
+                  </td>
+                  <td class="text-center align-middle">
+                    <span *ngIf="item.status === 1" class="badge bg-success">Hoạt động</span>
+                    <span *ngIf="item.status !== 1" class="badge bg-danger">Đã khóa</span>
+                  </td>
+                </tr>
+
+                <tr *ngIf="loading">
+                  <td colspan="5" class="text-center py-4 text-muted">
+                    <span class="spinner-border spinner-border-sm text-primary me-1" role="status"></span>
+                    Đang tải danh sách...
+                  </td>
+                </tr>
+
+                <tr *ngIf="!loading && displayedAccounts.length === 0">
+                  <td colspan="5" class="text-center py-4 text-muted">
+                    Không có tài khoản phù hợp.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Phân trang chuẩn hệ thống -->
+          <div class="card-footer py-2 px-2 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="loadData(false)"
+                [disabled]="loading" title="Tải lại">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="goToFirstPage()"
+                [disabled]="pageNumber <= 1" title="Trang đầu">
+                <i class="bi bi-chevron-bar-left"></i>
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="onPrev()"
+                [disabled]="pageNumber <= 1" title="Trang trước">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+
+              <span class="ms-1">Tr.</span>
+              <input type="number" class="form-control form-control-sm text-center page-input" min="1"
+                [max]="totalPages" [(ngModel)]="pageInput" (keyup.enter)="goToInputPage()" (blur)="goToInputPage()" />
+              <span>/ {{ totalPages }}</span>
+
+              <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="onNext()"
+                [disabled]="pageNumber >= totalPages" title="Trang sau">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm px-2" (click)="goToLastPage()"
+                [disabled]="pageNumber >= totalPages" title="Trang cuối">
+                <i class="bi bi-chevron-bar-right"></i>
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <select class="form-select form-select-sm" style="width: auto" [(ngModel)]="pageSize"
+                (ngModelChange)="onPageSizeChange($event)">
+                <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
+              </select>
+              <span class="text-muted text-nowrap">
+                {{ rangeStart }} đến {{ rangeEnd }} / {{ totalRecords }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Thông tin tài khoản (2 Tab chia đều 5-5) -->
+      <div class="col-12 col-lg-6">
+        <div class="card h-100">
+          <div class="card-header panel-header py-2 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-semibold">Thông tin tài khoản</span>
+              <span *ngIf="selectedUser" class="badge bg-light text-dark">
+                {{ selectedUser.userName }}
+              </span>
+            </div>
+            <div *ngIf="selectedUser">
+              <span *ngIf="selectedUser.status === 1" class="badge bg-success">Hoạt động</span>
+              <span *ngIf="selectedUser.status !== 1" class="badge bg-danger">Đã khóa</span>
+            </div>
+          </div>
+
+          <!-- 2 Tab chia đều tỉ lệ 5-5 -->
+          <ul class="nav nav-tabs nav-fill pt-2 bg-light account-detail-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button type="button" role="tab" class="nav-link" [class.active]="activeTab === 'info'"
+                [attr.aria-selected]="activeTab === 'info'" (click)="setActiveTab('info')">
+                <i class="bi bi-person-vcard me-1"></i>Thông tin cơ bản
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button type="button" role="tab" class="nav-link" [class.active]="activeTab === 'roles'"
+                [attr.aria-selected]="activeTab === 'roles'" (click)="setActiveTab('roles')">
+                <i class="bi bi-shield-lock me-1"></i>Phân quyền tài khoản
+                <span class="badge bg-primary ms-1" *ngIf="selectedUser">
+                  {{ hasAdminSelected ? 'Toàn quyền' : selectedRoleSet.size }}
+                </span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="card-body">
+            <!-- Chưa chọn dòng -->
+            <div class="text-center text-muted py-5" *ngIf="!selectedUser">
+              Chọn một tài khoản trong danh sách bên trái để xem thông tin và phân quyền.
+            </div>
+
+            <!-- TAB 1: THÔNG TIN CƠ BẢN -->
+            <div *ngIf="selectedUser && activeTab === 'info'">
+              <div *ngIf="editError" class="alert alert-danger py-2 small mb-3">
+                {{ editError }}
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Tên đăng nhập</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm" [value]="selectedUser.userName" disabled />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">
+                  Họ và tên <span class="text-danger">(*)</span>
+                </label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm" maxlength="255" [(ngModel)]="editFullName"
+                    [disabled]="!isEditingInfo" placeholder="Nhập họ và tên hiển thị" />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Bệnh viện / Cơ sở</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm" [value]="selectedUser.tenBenhVien || '-'"
+                    disabled />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-start">
+                <label class="col-sm-4 col-form-label col-form-label-sm">
+                  Loại tài khoản <span class="text-danger">(*)</span>
+                </label>
+                <div class="col-sm-8">
+                  <select class="form-select form-select-sm" [(ngModel)]="editUserLevel" [disabled]="!isEditingInfo">
+                    <option *ngFor="let lv of metadata?.userLevels" [ngValue]="lv.value">
+                      {{ lv.label }}
+                    </option>
+                  </select>
+                  <div class="form-text mt-1" *ngIf="selectedUserLevelDescription">
+                    {{ selectedUserLevelDescription }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">
+                  Cán bộ liên kết <span class="text-danger">(*)</span>
+                </label>
+                <div class="col-sm-8">
+                  <div class="row g-2">
+                    <div class="col-4">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="officerSearchTerm"
+                        [disabled]="!isEditingInfo" placeholder="Tìm cán bộ" />
+                    </div>
+                    <div class="col-8">
+                      <select class="form-select form-select-sm" [(ngModel)]="editOfficerId"
+                        [disabled]="!isEditingInfo">
+                        <option [ngValue]="0" disabled>-- Chọn cán bộ --</option>
+                        <option *ngFor="let o of filteredOfficers" [ngValue]="o.officerId">
+                          {{ o.officerCode }} - {{ o.officerName }}{{ o.tenKhoa ? ' (' + o.tenKhoa + ')' : '' }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Mã cán bộ</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm"
+                    [value]="selectedOfficer?.officerCode || selectedUser.officerCode || '-'" disabled />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Khoa / Phòng</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm"
+                    [value]="selectedOfficer?.tenKhoa || selectedUser.tenKhoa || '-'" disabled />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Ngày tạo</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control form-control-sm"
+                    [value]="formatDateTime(selectedUser.createdDatetime)" disabled />
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-start">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Ghi chú</label>
+                <div class="col-sm-8">
+                  <textarea class="form-control form-control-sm" rows="2" maxlength="255" [(ngModel)]="editNote"
+                    [disabled]="!isEditingInfo" placeholder="Ghi chú nội bộ (tối đa 255 ký tự)"></textarea>
+                </div>
+              </div>
+
+              <div class="row mb-2 align-items-center">
+                <label class="col-sm-4 col-form-label col-form-label-sm">Trạng thái</label>
+                <div class="col-sm-8 d-flex flex-wrap align-items-center gap-2">
+                  <div class="form-check mb-0">
+                    <input id="chkAccountStatus" type="checkbox" class="form-check-input" [checked]="editStatus === 1"
+                      [disabled]="!isEditingInfo || selectedUser.isCurrentUser"
+                      (change)="onEditStatusCheckboxChange($any($event.target).checked)" />
+                    <label class="form-check-label small" for="chkAccountStatus">Hoạt động</label>
+                  </div>
+                  <span class="small text-muted" *ngIf="selectedUser.isCurrentUser">
+                    (Không thể tự khóa tài khoản đang đăng nhập)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Xác nhận khóa / mở khóa trực tiếp -->
+              <div
+                class="alert alert-warning py-2 px-3 small mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                *ngIf="pendingStatusConfirm !== null">
+                <div>
+                  <strong>{{ pendingStatusConfirm === 0 ? 'Xác nhận khóa' : 'Xác nhận mở khóa' }}</strong>
+                  tài khoản <strong>{{ selectedUser.userName }}</strong>?
+                  <span *ngIf="pendingStatusConfirm === 0" class="text-danger">
+                    Tài khoản bị khóa sẽ bị đăng xuất khỏi mọi phiên làm việc ngay lập tức.
+                  </span>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm"
+                    [ngClass]="pendingStatusConfirm === 0 ? 'btn-danger' : 'btn-success text-white'"
+                    (click)="confirmToggleStatus()" [disabled]="savingStatus">
+                    {{ savingStatus ? 'Đang xử lý...' : 'Xác nhận' }}
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="cancelToggleStatus()"
+                    [disabled]="savingStatus">
+                    Đóng
+                  </button>
+                </div>
+              </div>
+
+              <!-- Thanh nút hành động chuẩn Bootstrap/CoreUI -->
+              <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 pt-3 border-top">
+                <button type="button" class="btn btn-primary btn-sm" (click)="startEditInfo()"
+                  [disabled]="isEditingInfo || savingInfo">
+                  <i class="bi bi-pencil-square me-1"></i>Sửa
+                </button>
+
+                <button type="button" class="btn btn-sm"
+                  [ngClass]="selectedUser.status === 1 ? 'btn-danger' : 'btn-success text-white'"
+                  (click)="requestToggleStatus()"
+                  [disabled]="isEditingInfo || savingStatus || (selectedUser.isCurrentUser && selectedUser.status === 1)"
+                  [title]="selectedUser.isCurrentUser && selectedUser.status === 1 ? 'Không thể tự khóa tài khoản đang đăng nhập' : ''">
+                  <i class="bi me-1" [ngClass]="selectedUser.status === 1 ? 'bi-lock' : 'bi-unlock'"></i>
+                  {{ selectedUser.status === 1 ? 'Khóa tài khoản' : 'Mở khóa' }}
+                </button>
+
+                <button type="button" class="btn btn-primary btn-sm" (click)="saveBasicInfo()"
+                  [disabled]="!isEditingInfo || savingInfo">
+                  <i class="bi bi-save me-1"></i>
+                  {{ savingInfo ? 'Đang lưu...' : 'Lưu' }}
+                </button>
+
+                <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEditInfo()"
+                  [disabled]="!isEditingInfo || savingInfo">
+                  <i class="bi bi-x-circle me-1"></i>Hủy
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB 2: PHÂN QUYỀN TÀI KHOẢN -->
+            <div *ngIf="selectedUser && activeTab === 'roles'">
+              <div *ngIf="roleError" class="alert alert-danger py-2 small mb-2">
+                {{ roleError }}
+              </div>
+
+              <div *ngIf="missingDependencies.length > 0" class="alert alert-warning py-2 small mb-2">
+                <strong>Lưu ý quyền phụ thuộc:</strong>
+                <ul class="mb-0 ps-3 mt-1">
+                  <li *ngFor="let dep of missingDependencies">
+                    Quyền <code>{{ dep.permission }}</code> cần đi kèm:
+                    <code *ngFor="let m of dep.missing; let last = last">{{ m }}{{ last ? '' : ', ' }}</code>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Ẩn hẳn phần chọn nhanh mẫu khỏi giao diện người dùng -->
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2" *ngIf="showRolePresets">
+                <span class="small fw-semibold text-muted">Chọn nhanh mẫu:</span>
+                <button *ngFor="let preset of metadata?.rolePresets" type="button"
+                  class="btn btn-outline-primary btn-sm" [disabled]="!isEditingRoles" (click)="applyPreset(preset)">
+                  {{ preset.name }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm ms-auto" [disabled]="!isEditingRoles"
+                  (click)="clearAllRoles()">
+                  Bỏ chọn tất cả
+                </button>
+              </div>
+
+              <!-- Thanh điều khiển mở/đóng tất cả nhóm quyền -->
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small text-muted">Danh sách nhóm quyền chức năng</span>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                    (click)="expandAllGroups()">
+                    Mở tất cả
+                  </button>
+                  <span class="text-muted small">|</span>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                    (click)="collapseAllGroups()">
+                    Thu gọn tất cả
+                  </button>
+                </div>
+              </div>
+
+              <!-- Danh sách quyền dạng dọc, đóng/mở được theo từng nhóm quyền lớn -->
+              <div class="d-flex flex-column gap-2 perm-list-scroll">
+                <div class="card border" *ngFor="let group of metadata?.permissionGroups">
+                  <div class="card-header py-2 px-3 perm-group-header d-flex align-items-center justify-content-between"
+                    (click)="toggleGroupExpand(group.code)" role="button"
+                    [attr.aria-expanded]="isGroupExpanded(group.code)">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi text-primary"
+                        [ngClass]="isGroupExpanded(group.code) ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+                      <span class="fw-semibold">{{ group.name }}</span>
+                      <span class="badge bg-secondary-subtle text-secondary">
+                        {{ countSelectedInGroup(group) }}/{{ group.permissions.length }}
+                      </span>
+                    </div>
+
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                      [disabled]="isGroupActionDisabled(group)" (click)="toggleGroup(group, $event)">
+                      {{ isGroupAllSelected(group) ? 'Bỏ cả nhóm' : 'Chọn cả nhóm' }}
+                    </button>
+                  </div>
+
+                  <div class="list-group list-group-flush" *ngIf="isGroupExpanded(group.code)">
+                    <label *ngFor="let perm of group.permissions"
+                      class="list-group-item list-group-item-action d-flex align-items-start gap-2 py-2 px-3 perm-list-item"
+                      [class.perm-item-checked]="isRoleEffective(perm.code)"
+                      [class.perm-item-inherited]="isInheritedFromAdmin(perm.code)"
+                      [class.perm-item-readonly]="!isEditingRoles || isRoleDisabled(perm.code)">
+                      <input type="checkbox" class="form-check-input mt-1 flex-shrink-0"
+                        [checked]="isRoleEffective(perm.code)" [disabled]="isRoleDisabled(perm.code)"
+                        (change)="toggleRole(perm, $any($event.target).checked)" />
+                      <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                          <span class="fw-medium">{{ perm.name }}</span>
+                          <code class="small">{{ perm.code }}</code>
+                          <span *ngIf="isInheritedFromAdmin(perm.code)"
+                            class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                            Phân quyền từ role ADMIN
+                          </span>
+                        </div>
+                        <div class="small text-muted">{{ perm.description }}</div>
+                        <div class="small text-primary" *ngIf="perm.requires && perm.requires.length > 0">
+                          Yêu cầu kèm: {{ perm.requires.join(', ') }}
+                        </div>
+                        <div class="small text-warning-emphasis" *ngIf="perm.note">
+                          {{ perm.note }}
+                        </div>
+                        <div class="small text-danger"
+                          *ngIf="isEditingRoles && selectedUser.isCurrentUser && perm.code === 'ADMIN'">
+                          Không thể tự thu hồi quyền ADMIN của chính mình.
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Tab 2: Đếm ký tự + Nút Sửa / Lưu / Hủy -->
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+                <div class="small" [class.text-danger]="isRoleLengthExceeded"
+                  [class.text-muted]="!isRoleLengthExceeded">
+                  Hiệu lực: <strong>{{ effectiveRoleCount }}</strong> quyền<span *ngIf="hasAdminSelected"> (kế thừa từ
+                    ADMIN)</span> ·
+                  Độ dài lưu CSDL: <strong>{{ joinedRolesLength }} / {{ maxRoleLength }}</strong> ký tự
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="startEditRoles()"
+                    [disabled]="isEditingRoles || savingRoles">
+                    <i class="bi bi-pencil-square me-1"></i>Sửa phân quyền
+                  </button>
+
+                  <button type="button" class="btn btn-primary btn-sm" (click)="saveRoles()"
+                    [disabled]="!isEditingRoles || savingRoles || isRoleLengthExceeded">
+                    <i class="bi bi-save me-1"></i>
+                    {{ savingRoles ? 'Đang lưu...' : 'Lưu' }}
+                  </button>
+
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEditRoles()"
+                    [disabled]="!isEditingRoles || savingRoles">
+                    <i class="bi bi-x-circle me-1"></i>Hủy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

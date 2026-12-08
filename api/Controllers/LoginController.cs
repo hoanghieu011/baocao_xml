@@ -74,8 +74,8 @@ namespace API.Controllers
                 //new Claim("ROLE", user.ROLE ?? "")
 
             };
-            string[] roles = user.ROLE.Split(",");
-            foreach (var role in roles) {
+            foreach (var role in API.Common.PermissionCatalog.ParseRoleString(user.ROLE))
+            {
                 claims.Add(new Claim("ROLE", role));
             }
             var tokenDescriptor = new SecurityTokenDescriptor

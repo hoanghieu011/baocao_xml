@@ -151,7 +151,7 @@ export const routes: Routes = [
         loadChildren: () => import('../app/ds-benhnhan/ds-benhnhan.routes').then(m => m.DS_BENHNHAN),
         data: {
           title: 'Danh sách bệnh nhân',
-          roles: ['']
+          roles: ['DS_BENHNHAN', 'ADMIN']
         }
       },
       {
@@ -267,6 +267,20 @@ export const routes: Routes = [
           title: 'Import dữ liệu',
           roles: ['IMPORT_DATA', 'ADMIN']
         }
+      },
+      {
+        path: 'quan-tri',
+        children: [
+          {
+            path: 'tai-khoan',
+            canActivate: [AuthGuard],
+            loadChildren: () => import('../app/quan-ly-tai-khoan/quan-ly-tai-khoan.routes').then(m => m.QUAN_LY_TAI_KHOAN_ROUTES),
+            data: {
+              title: 'Quản lý tài khoản',
+              roles: ['ADMIN']
+            }
+          }
+        ]
       },
     ]
   },

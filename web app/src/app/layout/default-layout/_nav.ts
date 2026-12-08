@@ -16,7 +16,7 @@ export const navItems: INavDataExtended[] = [
   },
   {
     name: 'Danh sách bệnh nhân',
-    roles: ['ADMIN'],
+    roles: ['DS_BENHNHAN', 'ADMIN'],
     url: '/ds_benhnhan',
     iconComponent: { name: 'cil-people' }
   },
@@ -109,6 +109,12 @@ export const navItems: INavDataExtended[] = [
         iconComponent: { name: 'cilMedicalCross' }
       }
     ]
+  },
+  {
+    name: 'Quản lý tài khoản',
+    roles: ['ADMIN'],
+    url: '/quan-tri/tai-khoan',
+    iconComponent: { name: 'cilSettings' }
   },
   {
     title: true,

@@ -22,7 +22,7 @@ namespace API.Controllers
             _context = context;
             _dbResolver = dbResolver;
         }
-        [Authorize]
+        [Authorize(Roles = "DS_BENHNHAN, ADMIN")]
         [HttpPost("get_ds_thuoc_by_malk")]
         public async Task<ActionResult<object>> GetDsThuocByMaLk([FromBody] GetDsThuocByMaLkRequest? req)
         {
