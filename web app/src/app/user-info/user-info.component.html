@@ -90,16 +90,18 @@
           </div>
 
           <div class="col-md-6">
-            <label class="form-label small mb-1">Ngày sinh</label>
-            <input
+            <label class="form-label small mb-1" for="user-info-ngay-sinh">Ngày sinh</label>
+            <app-date-input
               *ngIf="isEditing"
-              type="date"
-              class="form-control form-control-sm"
+              #birthDate="ngModel"
+              inputId="user-info-ngay-sinh"
+              small
               [(ngModel)]="editNgaySinh"
               [disabled]="!userInfo.officerId"
             />
             <input
               *ngIf="!isEditing"
+              id="user-info-ngay-sinh"
               type="text"
               class="form-control form-control-sm"
               [value]="formatDate(userInfo.ngaySinh)"

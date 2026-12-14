@@ -15,13 +15,13 @@
 
     <div class="row g-2 align-items-end mb-3">
       <div class="col-auto">
-        <label class="form-label small">Ra viện từ ngày</label>
-        <input class="form-control" type="date" [(ngModel)]="tuNgay" (keyup.enter)="loadData(true)"/>
+        <label class="form-label small" for="bc-doanhthu-bsth-tu-ngay">Ra viện từ ngày</label>
+        <app-date-input inputId="bc-doanhthu-bsth-tu-ngay" [(ngModel)]="tuNgay" (keyup.enter)="loadData(true)" />
       </div>
 
       <div class="col-auto">
-        <label class="form-label small">đến ngày</label>
-        <input class="form-control" type="date" [(ngModel)]="denNgay" (keyup.enter)="loadData(true)"/>
+        <label class="form-label small" for="bc-doanhthu-bsth-den-ngay">đến ngày</label>
+        <app-date-input inputId="bc-doanhthu-bsth-den-ngay" [(ngModel)]="denNgay" (keyup.enter)="loadData(true)" />
       </div>
 
       <div class="col-md-3">

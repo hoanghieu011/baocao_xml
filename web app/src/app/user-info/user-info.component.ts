@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormsModule, NgModel } from '@angular/forms';
 import { ToastModule } from '@coreui/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 import {
   CapNhatThongTinCaNhanRequest,
   ThongTinCaNhan,
@@ -19,11 +20,13 @@ interface ToastItem {
 @Component({
   selector: 'app-user-info',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ToastModule],
+  imports: [CommonModule, FormsModule, TranslateModule, ToastModule, DateInputComponent],
   templateUrl: './user-info.component.html',
   styleUrls: ['./user-info.component.css'],
 })
 export class UserInfoComponent implements OnInit {
+  @ViewChild('birthDate') private birthDate?: NgModel;
+
   userInfo: ThongTinCaNhan | null = null;
   loading = false;
   saving = false;
@@ -108,6 +111,10 @@ export class UserInfoComponent implements OnInit {
     }
     if (fullName.length > 255) {
       this.errorMessage = 'Họ và tên hiển thị không được vượt quá 255 ký tự.';
+      return;
+    }
+    if (this.birthDate?.invalid) {
+      this.errorMessage = 'Ngày sinh không hợp lệ. Nhập theo định dạng dd/MM/yyyy.';
       return;
     }
 

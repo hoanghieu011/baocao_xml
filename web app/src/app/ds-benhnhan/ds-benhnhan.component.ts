@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 import { BenhNhanService, Dvkt, Thuoc } from '../services/benh-nhan.service';
 import { BorderDirective, TableDirective } from '@coreui/angular';
 import { ToastModule } from '@coreui/angular';
@@ -94,7 +95,7 @@ interface PatientFieldGroup {
 @Component({
   selector: 'app-ds-benhnhan',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule],
+  imports: [CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule, DateInputComponent],
   templateUrl: './ds-benhnhan.component.html',
   styleUrls: ['./ds-benhnhan.component.css']
 })

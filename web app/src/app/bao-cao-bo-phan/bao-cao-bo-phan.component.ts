@@ -1,16 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { BaoCaoRequest, BaoCaoService } from '../services/bao-cao.service';
-import { FormBuilder, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Select2Module, Select2UpdateEvent } from 'ng-select2-component';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { saveAs } from 'file-saver';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 
 @Component({
   selector: 'app-bao-cao-bo-phan',
   standalone: true,
-  imports: [FormsModule, CommonModule, Select2Module, TranslateModule],
+  imports: [FormsModule, ReactiveFormsModule, CommonModule, Select2Module, TranslateModule, DateInputComponent],
   templateUrl: './bao-cao-bo-phan.component.html',
   styleUrl: './bao-cao-bo-phan.component.css'
 })
@@ -38,10 +39,9 @@ export class BaoCaoBoPhanComponent implements OnInit {
     const now = new Date();
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]; // Ngày đầu tháng
     const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0]; // Ngày cuối tháng
-    this.searchForm = this.fb.group({
-      searchTerm: [''],
-      nghi_tu: [firstDay],
-      nghi_den: [lastDay] 
+    this.searchForm.patchValue({
+      nghi_tu: firstDay,
+      nghi_den: lastDay
     });
     this.searchBaoCaoForm()
   }

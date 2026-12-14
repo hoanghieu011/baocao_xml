@@ -173,6 +173,25 @@ body.app-theme .mat-mdc-form-field {
   --mdc-outlined-text-field-hover-outline-color: #97add0;
 }
 
+body.app-theme .mat-datepicker-content {
+  --mat-datepicker-calendar-container-background-color: var(--app-surface);
+  --mat-datepicker-calendar-container-shape: var(--app-radius-sm);
+  --mat-datepicker-calendar-container-elevation-shadow: var(--app-shadow-sm);
+  border: 1px solid var(--app-border-strong);
+
+  .mat-calendar {
+    width: 17rem;
+  }
+
+  .mat-calendar-body-cell-content {
+    border-radius: 2px;
+  }
+
+  .date-input-calendar-actions .btn-link:not(:disabled) {
+    color: var(--app-primary-light);
+  }
+}
+
 body.app-theme .btn {
   align-items: center;
   border-radius: var(--app-radius-sm);
