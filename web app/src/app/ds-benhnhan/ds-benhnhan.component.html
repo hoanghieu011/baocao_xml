@@ -96,7 +96,7 @@
           <td class="text-center">
             <button
               type="button"
-              class="btn btn-outline-primary btn-sm dvkt-detail-button"
+              class="btn btn-outline-primary btn-sm detail-button"
               title="Xem dịch vụ kỹ thuật"
               [attr.aria-label]="'Xem dịch vụ kỹ thuật của ' + (bn.ho_ten || 'bệnh nhân')"
               [disabled]="!bn.ma_lk"
@@ -108,7 +108,7 @@
           <td class="text-center">
             <button
               type="button"
-              class="btn btn-outline-primary btn-sm thuoc-detail-button"
+              class="btn btn-outline-primary btn-sm detail-button"
               title="Xem thuốc"
               [attr.aria-label]="'Xem thuốc của ' + (bn.ho_ten || 'bệnh nhân')"
               [disabled]="!bn.ma_lk"
@@ -148,283 +148,71 @@
     </div>
   </div>
 
-<div class="modal-backdrop" *ngIf="showDvktModal">
-  <div class="modal-card dvkt-modal-card">
-       <div class="modal-header">
-         <h5 class="modal-title">
-           Dịch vụ kỹ thuật - {{ selectedDvktPatient?.ho_ten || selectedDvktPatient?.ma_bn }}
-         </h5>
-         <button type="button" class="btn-close" aria-label="Đóng" (click)="closeDvktModal()"></button>
-       </div>
+<app-chi-tiet-chi-phi
+  *ngIf="selectedDvktPatient as patient"
+  kind="dvkt"
+  [patient]="patient"
+  [items]="dsDvkt"
+  [loading]="dvktLoading"
+  [loadError]="dvktLoadError"
+  [pageNumber]="dvktPageNumber"
+  [pageSize]="dvktPageSize"
+  [pageSizeOptions]="pageSizeOptions"
+  [totalRecords]="dvktTotalRecords"
+  (previousPage)="onDvktPrev()"
+  (nextPage)="onDvktNext()"
+  (pageSizeChange)="onDvktPageSizeChange($event)"
+  (retry)="loadDvkt()"
+  (closed)="closeDvktModal()"
+/>
 
-       <div class="modal-body">
-         <div class="table-responsive dvkt-table-wrapper">
-           <table class="table table-bordered table-hover table-striped table-sm mb-0 dvkt-table">
-             <colgroup>
-               <col class="dvkt-col-stt" />
-               <col class="dvkt-col-name" />
-               <col class="dvkt-col-quantity" />
-               <col class="dvkt-col-money" span="5" />
-               <col class="dvkt-col-percent" />
-             </colgroup>
-             <thead class="table-primary text-center align-middle">
-               <tr>
-                 <th>STT</th>
-                 <th>Tên dịch vụ</th>
-                 <th>Số lượng</th>
-                 <th>Giá tiền</th>
-                 <th>Giá BH</th>
-                 <th>BHYT trả</th>
-                 <th>BNCCT</th>
-                 <th>BN trả</th>
-                 <th>TL %</th>
-                 <!-- <th>% mg</th>
-                 <th>Miễn giảm</th>
-                 <th>VAT</th> -->
-               </tr>
-             </thead>
-             <tbody>
-               <tr *ngIf="dvktLoading" class="dvkt-state-row">
-                 <td colspan="9" class="text-center py-4">
-                   <span class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></span>
-                   Đang tải dữ liệu
-                 </td>
-               </tr>
+<app-chi-tiet-chi-phi
+  *ngIf="selectedThuocPatient as patient"
+  kind="thuoc"
+  [patient]="patient"
+  [items]="dsThuoc"
+  [loading]="thuocLoading"
+  [loadError]="thuocLoadError"
+  [pageNumber]="thuocPageNumber"
+  [pageSize]="thuocPageSize"
+  [pageSizeOptions]="pageSizeOptions"
+  [totalRecords]="thuocTotalRecords"
+  (previousPage)="onThuocPrev()"
+  (nextPage)="onThuocNext()"
+  (pageSizeChange)="onThuocPageSizeChange($event)"
+  (retry)="loadThuoc()"
+  (closed)="closeThuocModal()"
+/>
 
-               <tr *ngFor="let dvkt of dsDvkt; let i = index">
-                 <td class="text-center" data-label="STT">{{ dvkt.stt !== null ? dvkt.stt : dvktRowIndex(i) }}</td>
-                 <td data-label="Tên dịch vụ">{{ dvkt.tenDichVu || '-' }}</td>
-                 <td class="text-end" data-label="Số lượng">{{ dvkt.soLuong !== null ? (dvkt.soLuong | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="Giá tiền">{{ dvkt.giaTien !== null ? (dvkt.giaTien | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="Giá BH">{{ dvkt.giaBh !== null ? (dvkt.giaBh | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BHYT trả">{{ dvkt.bhytTra !== null ? (dvkt.bhytTra | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BNCCT">{{ dvkt.bncct !== null ? (dvkt.bncct | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BN trả">{{ dvkt.bnTra !== null ? (dvkt.bnTra | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="TL %">{{ dvkt.tyLeThanhToan !== null ? (dvkt.tyLeThanhToan | number:'1.0-2') : '-' }}</td>
-                 <!-- <td class="text-end">{{ dvkt.phanTramMienGiam !== null ? (dvkt.phanTramMienGiam | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end">{{ dvkt.mienGiam !== null ? (dvkt.mienGiam | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end">{{ dvkt.vat !== null ? (dvkt.vat | number:'1.0-2') : '-' }}</td> -->
-               </tr>
-
-               <tr *ngIf="!dvktLoading && dsDvkt.length === 0" class="dvkt-state-row">
-                 <td colspan="9" class="text-center py-4">Không có dữ liệu dịch vụ kỹ thuật</td>
-               </tr>
-             </tbody>
-           </table>
-         </div>
-       </div>
-
-       <div class="modal-footer dvkt-modal-footer">
-         <div class="d-flex align-items-center gap-2">
-           <button
-             type="button"
-             class="btn btn-outline-secondary btn-sm"
-             [disabled]="dvktLoading || dvktPageNumber <= 1"
-             (click)="onDvktPrev()"
-           >
-             Prev
-           </button>
-           <button
-             type="button"
-             class="btn btn-outline-secondary btn-sm"
-             [disabled]="dvktLoading || dvktPageNumber >= Math.ceil(dvktTotalRecords / dvktPageSize) || dvktTotalRecords === 0"
-             (click)="onDvktNext()"
-           >
-             Next
-           </button>
-           <span class="small text-muted">
-             Trang {{ dvktPageNumber }} / {{ Math.max(1, Math.ceil(dvktTotalRecords / dvktPageSize)) }}
-             — Tổng: {{ dvktTotalRecords | number }}
-           </span>
-         </div>
-         <div class="d-flex align-items-center gap-3 dvkt-footer-actions">
-           <div class="d-flex align-items-center gap-2">
-             <label class="small mb-0" for="dvktPageSize">Bản ghi / trang</label>
-             <select
-               id="dvktPageSize"
-               class="form-select form-select-sm"
-               [(ngModel)]="dvktPageSize"
-               [disabled]="dvktLoading"
-               (ngModelChange)="onDvktPageSizeChange($event)"
-             >
-               <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
-             </select>
-           </div>
-           <button type="button" class="btn btn-secondary" (click)="closeDvktModal()">Đóng</button>
-         </div>
-       </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" *ngIf="showThuocModal">
-  <div class="modal-card thuoc-modal-card">
-       <div class="modal-header">
-         <h5 class="modal-title">
-           Thuốc - {{ selectedThuocPatient?.ho_ten || selectedThuocPatient?.ma_bn }}
-         </h5>
-         <button type="button" class="btn-close" aria-label="Đóng" (click)="closeThuocModal()"></button>
-       </div>
-
-       <div class="modal-body">
-         <div class="table-responsive thuoc-table-wrapper">
-           <table class="table table-bordered table-hover table-striped table-sm mb-0 thuoc-table">
-             <colgroup>
-               <col class="thuoc-col-stt" />
-               <col class="thuoc-col-name" />
-               <col class="thuoc-col-quantity" />
-               <col class="thuoc-col-money" span="5" />
-               <col class="thuoc-col-percent" />
-             </colgroup>
-             <thead class="table-primary text-center align-middle">
-               <tr>
-                 <th>STT</th>
-                 <th>Tên thuốc</th>
-                 <th>Đơn vị tính</th>
-                 <th>Hàm lượng</th>
-                 <th>Đường dùng</th>
-                 <th>Dạng bào chế</th>
-                 <th>Số lượng</th>
-                 <th>Giá tiền</th>
-                 <th>Giá BH</th>
-                 <th>BHYT trả</th>
-                 <th>BNCCT</th>
-                 <th>BN trả</th>
-                 <th>TL %</th>
-                 <!-- <th>% mg</th>
-                 <th>Miễn giảm</th>
-                 <th>VAT</th> -->
-               </tr>
-             </thead>
-             <tbody>
-               <tr *ngIf="thuocLoading" class="thuoc-state-row">
-                 <td colspan="9" class="text-center py-4">
-                   <span class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></span>
-                   Đang tải dữ liệu
-                 </td>
-               </tr>
-
-               <tr *ngFor="let thuoc of dsThuoc; let i = index">
-                 <td class="text-center" data-label="STT">{{ thuoc.stt !== null ? thuoc.stt : thuocRowIndex(i) }}</td>
-                 <td data-label="Tên thuốc">{{ thuoc.tenThuoc || '-' }}</td>
-                 <td data-label="Đơn vị tính">{{ thuoc.donViTinh || '-' }}</td>
-                 <td data-label="Hàm lượng">{{ thuoc.hamLuong || '-' }}</td>
-                 <td data-label="Đường dùng">{{ thuoc.duongDung || '-' }}</td>
-                 <td data-label="Dạng bào chế">{{ thuoc.dangBaoChe || '-' }}</td>
-                 <td class="text-end" data-label="Số lượng">{{ thuoc.soLuong !== null ? (thuoc.soLuong | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="Giá tiền">{{ thuoc.donGia !== null ? (thuoc.donGia | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="Giá BH">{{ thuoc.thanhTienBh !== null ? (thuoc.thanhTienBh | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BHYT trả">{{ thuoc.bhytTra !== null ? (thuoc.bhytTra | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BNCCT">{{ thuoc.bncct !== null ? (thuoc.bncct | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="BN trả">{{ thuoc.bnTra !== null ? (thuoc.bnTra | number:'1.0-2') : '-' }}</td>
-                 <td class="text-end" data-label="TL %">{{ thuoc.tyLeThanhToan !== null ? (thuoc.tyLeThanhToan | number:'1.0-2') : '-' }}</td>
-               </tr>
-
-               <tr *ngIf="!thuocLoading && dsThuoc.length === 0" class="thuoc-state-row">
-                 <td colspan="13" class="text-center py-4">Không có dữ liệu thuốc</td>
-               </tr>
-             </tbody>
-           </table>
-         </div>
-       </div>
-
-       <div class="modal-footer thuoc-modal-footer">
-         <div class="d-flex align-items-center gap-2">
-           <button
-             type="button"
-             class="btn btn-outline-secondary btn-sm"
-             [disabled]="thuocLoading || thuocPageNumber <= 1"
-             (click)="onThuocPrev()"
-           >
-             Prev
-           </button>
-           <button
-             type="button"
-             class="btn btn-outline-secondary btn-sm"
-             [disabled]="thuocLoading || thuocPageNumber >= Math.ceil(thuocTotalRecords / thuocPageSize) || thuocTotalRecords === 0"
-             (click)="onThuocNext()"
-           >
-             Next
-           </button>
-           <span class="small text-muted">
-             Trang {{ thuocPageNumber }} / {{ Math.max(1, Math.ceil(thuocTotalRecords / thuocPageSize)) }}
-             — Tổng: {{ thuocTotalRecords | number }}
-           </span>
-         </div>
-         <div class="d-flex align-items-center gap-3 thuoc-footer-actions">
-           <div class="d-flex align-items-center gap-2">
-             <label class="small mb-0" for="thuocPageSize">Bản ghi / trang</label>
-             <select
-               id="thuocPageSize"
-               class="form-select form-select-sm"
-               [(ngModel)]="thuocPageSize"
-               [disabled]="thuocLoading"
-               (ngModelChange)="onThuocPageSizeChange($event)"
-             >
-               <option *ngFor="let s of pageSizeOptions" [value]="s">{{ s }}</option>
-             </select>
-           </div>
-           <button type="button" class="btn btn-secondary" (click)="closeThuocModal()">Đóng</button>
-         </div>
-       </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" *ngIf="showModal">
-  <div
-    class="modal-card patient-modal-card"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="patientModalTitle"
-  >
-    <div class="modal-header patient-modal-header">
-      <div class="patient-modal-heading">
-        <div class="patient-avatar" aria-hidden="true">
-          <i class="bi bi-person-fill"></i>
+<app-patient-dialog *ngIf="selectedBN as patient" kind="patient" [patient]="patient" (closed)="closeModal()">
+  <div class="modal-body patient-modal-body">
+    <div class="patient-info-groups">
+      <section class="patient-info-section" *ngFor="let group of patientFieldGroups">
+        <div class="patient-section-header">
+          <span class="patient-section-icon" aria-hidden="true">
+            <svg [cIcon]="group.icon"></svg>
+          </span>
+          <h6>{{ group.title }}</h6>
         </div>
-        <div>
-          <h5 id="patientModalTitle" class="modal-title">Thông tin bệnh nhân</h5>
-          <div class="patient-modal-meta">
-            <strong>{{ selectedBN?.ho_ten || 'Chưa có tên bệnh nhân' }}</strong>
-            <span>Mã BN: {{ selectedBN?.ma_bn || '-' }}</span>
-            <span>Mã LK: {{ selectedBN?.ma_lk || '-' }}</span>
+        <div class="patient-fields-grid">
+          <div
+            class="patient-field"
+            [class.patient-field-wide]="field.wide"
+            *ngFor="let field of group.fields"
+          >
+            <span class="patient-field-label">{{ field.label }}</span>
+            <span class="patient-field-value">{{ getPatientValue(field) }}</span>
           </div>
         </div>
-      </div>
-      <button
-        type="button"
-        class="btn-close patient-modal-close"
-        aria-label="Đóng"
-        (click)="closeModal()"
-      ></button>
-    </div>
-
-    <div class="modal-body patient-modal-body">
-      <div class="patient-info-groups">
-        <section class="patient-info-section" *ngFor="let group of patientFieldGroups">
-          <div class="patient-section-header">
-            <i class="bi" [ngClass]="group.icon" aria-hidden="true"></i>
-            <h6>{{ group.title }}</h6>
-          </div>
-          <div class="patient-fields-grid">
-            <div
-              class="patient-field"
-              [class.patient-field-wide]="field.wide"
-              *ngFor="let field of group.fields"
-            >
-              <span class="patient-field-label">{{ field.label }}</span>
-              <span class="patient-field-value">{{ getPatientValue(field) }}</span>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <div class="modal-footer patient-modal-footer">
-      <span class="patient-footer-hint">
-        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-        Thông tin từ hồ sơ bệnh nhân
-      </span>
-      <button type="button" class="btn btn-secondary" (click)="closeModal()">Đóng</button>
+      </section>
     </div>
   </div>
-</div>
+
+  <div class="modal-footer patient-modal-footer">
+    <span class="patient-footer-hint">
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+      Thông tin từ hồ sơ bệnh nhân
+    </span>
+    <button type="button" class="btn btn-secondary" (click)="closeModal()">Đóng</button>
+  </div>
+</app-patient-dialog>

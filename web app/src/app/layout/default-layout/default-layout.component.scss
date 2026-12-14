@@ -1,4 +1,5 @@
 :host {
+  --app-sidebar-width: 310px;
   display: block;
 }
 
@@ -11,7 +12,7 @@
 }
 
 .app-sidebar {
-  --cui-sidebar-width: 310px;
+  --cui-sidebar-width: var(--app-sidebar-width);
   background:
     radial-gradient(circle at top left, rgba(47, 128, 237, 0.32), transparent 16rem),
     linear-gradient(180deg, #063b8b 0%, #052f6f 55%, #042657 100%);
@@ -134,13 +135,14 @@
 }
 
 .app-shell {
+  --app-content-offset: var(--app-sidebar-width);
   background: transparent;
-  padding-left: 310px;
+  padding-left: var(--app-content-offset);
   transition: padding-left 180ms ease;
 }
 
 .sidebar:not(.show) ~ .app-shell {
-  padding-left: 0;
+  --app-content-offset: 0px;
 }
 
 .app-header {
@@ -161,7 +163,7 @@
 
 @media (max-width: 991.98px) {
   .app-shell {
-    padding-left: 0;
+    --app-content-offset: 0px;
   }
 
   .app-sidebar {

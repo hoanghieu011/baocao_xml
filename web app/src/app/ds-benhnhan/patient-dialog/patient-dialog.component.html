@@ -1,0 +1,36 @@
+<div class="dialog-layer" [class.patient-info]="kind === 'patient'">
+  <div class="detail-backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+  <section
+    class="detail-modal-card"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="kind === 'patient' ? 'patient-heading' : kind + '-heading ' + kind + '-tab'"
+    [attr.aria-describedby]="kind + '-patient'"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    (keydown.escape)="closed.emit()"
+  >
+    <header class="detail-heading">
+      <span class="detail-icon" aria-hidden="true">
+        <i class="bi" [class.bi-person-fill]="kind === 'patient'" [class.bi-clipboard-check]="kind !== 'patient'"></i>
+      </span>
+      <div class="detail-patient">
+        <h2 [id]="kind + '-heading'">{{ kind === 'patient' ? 'Thông tin bệnh nhân' : 'Chi tiết chi phí' }}</h2>
+        <div [id]="kind + '-patient'" class="detail-meta">
+          @if (kind === 'patient') {
+            <span>{{ patient.ho_ten || 'Chưa có tên bệnh nhân' }}</span>
+            <span>Mã BN: {{ patient.ma_bn || '—' }}</span>
+            <span>Mã LK: {{ patient.ma_lk || '—' }}</span>
+          } @else {
+            @if (patient.ho_ten) { <span>{{ patient.ho_ten }}</span> }
+            @if (patient.ma_bn) { <span>{{ patient.ma_bn }}</span> }
+          }
+        </div>
+      </div>
+      <button type="button" class="detail-dismiss" aria-label="Đóng" cdkFocusInitial (click)="closed.emit()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <ng-content />
+  </section>
+</div>
