@@ -1,14 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgayNghiCoDinhService } from '../services/ngay-nghi-co-dinh.service';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { Select2Module, Select2Data, Select2UpdateEvent } from 'ng-select2-component';
 
 @Component({
   selector: 'app-ngay-nghi-co-dinh',
   standalone: true,
-  imports: [CommonModule, FormsModule, Select2Module, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Select2Module, TranslateModule, DateInputComponent],
   templateUrl: './ngay-nghi-co-dinh.component.html',
   styleUrls: ['./ngay-nghi-co-dinh.component.css']
 })
@@ -26,7 +27,6 @@ export class NgayNghiCoDinhComponent implements OnInit {
   years: any[] = [];
   ds_loai_nghi: any[] = []
   holidays: any[] = [];
-  newHolidayDate: string = '';
   months: any[] = [];
 
   constructor(private holidayService: NgayNghiCoDinhService,
@@ -168,19 +168,19 @@ export class NgayNghiCoDinhComponent implements OnInit {
   }
 
   addHoliday(): void {
-    if (!this.newHolidayDate || this.registerForm.invalid) {
+    if (this.registerForm.invalid) {
       return;
     }
+    const date = new Date(this.registerForm.get('newHolidayDate')?.value);
     const holiday = {
-      year: new Date(this.newHolidayDate).getFullYear(),
-      ngay_nghi: new Date(this.newHolidayDate),
+      year: date.getFullYear(),
+      ngay_nghi: date,
       mo_ta: this.registerForm.get('loai_nghi_selected')?.value
     };
     this.holidayService.createHoliday(holiday).subscribe({
       next: () => {
         this.loadHolidays();
-        this.newHolidayDate = '';
-        this.registerForm.patchValue({ loai_nghi_selected: null });
+        this.registerForm.patchValue({ newHolidayDate: '', loai_nghi_selected: null });
       },
       error: (err) => {
         if (err.error.code === 1) {

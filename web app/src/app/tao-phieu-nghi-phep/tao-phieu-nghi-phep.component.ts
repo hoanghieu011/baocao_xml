@@ -36,6 +36,7 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { NgayNghiCoDinhService } from '../services/ngay-nghi-co-dinh.service'
 import { PhepTonService } from '../services/phep-ton.service';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 
 @Component({
   selector: 'app-tao-phieu-nghi-phep',
@@ -55,7 +56,8 @@ import { PhepTonService } from '../services/phep-ton.service';
     MatToolbarModule,
     NgxMultipleDatesModule,
     NgSelectModule,
-    TranslateModule
+    TranslateModule,
+    DateInputComponent
   ],
   templateUrl: './tao-phieu-nghi-phep.component.html',
   styleUrl: './tao-phieu-nghi-phep.component.css',

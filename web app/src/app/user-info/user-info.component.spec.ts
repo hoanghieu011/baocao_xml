@@ -79,12 +79,19 @@ describe('UserInfoComponent', () => {
     expect(component.getGioiTinh(null)).toBe('-');
   });
 
-  it('cho phép chỉnh sửa và lưu thông tin cơ bản cho tài khoản thường', () => {
+  it('hiển thị ngày sinh theo dd/MM/yyyy và lưu ngày theo yyyy-MM-dd', async () => {
     component.startEdit();
     expect(component.isEditing).toBeTrue();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#user-info-ngay-sinh');
+    expect(input.value).toBe('12/05/1990');
+    input.value = '15/06/1991';
+    input.dispatchEvent(new Event('input'));
 
     component.editFullName = 'Khoa Khám bệnh - Cập nhật';
-    component.editNgaySinh = '1991-06-15';
     component.editGioiTinh = 1;
     component.editNote = 'Ghi chú cá nhân';
     component.saveProfile();
@@ -97,6 +104,21 @@ describe('UserInfoComponent', () => {
     });
     expect(component.isEditing).toBeFalse();
     expect(localStorage.getItem('FULL_NAME')).toBe('Khoa Khám bệnh - Cập nhật');
+  });
+
+  it('không lưu ngày sinh không tồn tại', async () => {
+    component.startEdit();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#user-info-ngay-sinh');
+    input.value = '31/02/1990';
+    input.dispatchEvent(new Event('input'));
+    component.saveProfile();
+
+    expect(component.errorMessage).toContain('Ngày sinh không hợp lệ');
+    expect(serviceSpy.capNhatThongTinCaNhan).not.toHaveBeenCalled();
   });
 
   it('báo lỗi và không gọi API khi để trống Họ và tên hiển thị', () => {

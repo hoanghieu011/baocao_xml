@@ -8,7 +8,7 @@
         </select2>
       </div>
       <div class="col-md-3 input_date">
-        <input [(ngModel)]="newHolidayDate" formControlName="newHolidayDate" type="date" class="form-control" />
+        <app-date-input formControlName="newHolidayDate" [label]="'NGAY_NGHI' | translate" />
       </div>
       <div class="col-md-3 input_select">
         <select2 class="form-control" formControlName="loai_nghi_selected" [overlay]="false"
@@ -18,7 +18,7 @@
       </div>
       <div class="col-md-3 input_button">
         <button class="btn btn-search w-100" (click)="addHoliday()"
-          [disabled]="!registerForm.get('newHolidayDate')?.value || !registerForm.get('loai_nghi_selected')?.value">{{'THEM_NGAY_NGHI'|translate}}</button>
+          [disabled]="registerForm.invalid">{{'THEM_NGAY_NGHI'|translate}}</button>
       </div>
     </div>
   </form>

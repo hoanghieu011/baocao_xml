@@ -1,0 +1,12 @@
+<div class="input-group flex-nowrap" [class.input-group-sm]="small">
+  <input type="text" class="form-control" size="10" placeholder="dd/MM/yyyy" [attr.id]="inputId"
+    [attr.aria-label]="label" [attr.aria-invalid]="dateControl.invalid ? 'true' : null"
+    [class.border-danger]="dateControl.invalid" [formControl]="dateControl" [matDatepicker]="picker"
+    [min]="min || '0001-01-01'" max="9999-12-31" (blur)="onTouched()" (dateChange)="commitDate()" />
+  <button type="button" class="btn btn-outline-secondary px-2"
+    [attr.aria-label]="label ? 'Chọn ngày: ' + label : 'Chọn ngày'" aria-haspopup="dialog"
+    [disabled]="dateControl.disabled" (click)="picker.open()" (keyup.enter)="$event.stopPropagation()">
+    <i class="bi bi-calendar3" aria-hidden="true"></i>
+  </button>
+</div>
+<mat-datepicker #picker [calendarHeaderComponent]="calendarHeader"></mat-datepicker>

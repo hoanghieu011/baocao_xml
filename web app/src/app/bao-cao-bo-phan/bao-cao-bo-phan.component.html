@@ -2,12 +2,12 @@
     <form [formGroup]="searchForm" (ngSubmit)="searchBaoCaoForm()">
         <div class="row">
             <div class="col-md-2">
-                <input formControlName="nghi_tu" type="date" class="form-control" id="nghi_tu" name="nghi_tu"
-                    (change)="onNghiTuChange()" onkeydown="return false" />
+                <app-date-input formControlName="nghi_tu" [label]="'NGHI_TU_NGAY' | translate"
+                    (dateChange)="onNghiTuChange()" />
             </div>
             <div class="col-md-2">
-                <input (change)="onNghiDenChange()" formControlName="nghi_den" type="date" class="form-control"
-                    id="nghi_den" name="nghi_den" [min]="searchForm.get('nghi_tu')?.value || today" onkeydown="return false" />
+                <app-date-input formControlName="nghi_den" [label]="'NGHI_DEN_NGAY' | translate"
+                    [min]="searchForm.get('nghi_tu')?.value || today" (dateChange)="onNghiDenChange()" />
             </div>
             <div class="col-md-4">
                 <input type="text" class="form-control" placeholder="{{'NHAP_MA_TEN_NV'|translate}}"

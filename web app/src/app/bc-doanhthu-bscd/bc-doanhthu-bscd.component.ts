@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DateInputComponent } from '../shared/date-input/date-input.component';
 import { BorderDirective, TableDirective } from '@coreui/angular';
 import { ToastModule } from '@coreui/angular';
 import { Select2Module, Select2Data, Select2UpdateEvent, Select2SearchEvent } from 'ng-select2-component';
@@ -28,7 +29,7 @@ interface ReportRow {
 @Component({
   selector: 'app-ds-benhnhan',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule, Select2Module],
+  imports: [CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule, Select2Module, DateInputComponent],
   templateUrl: './bc-doanhthu-bscd.component.html',
   styleUrl: './bc-doanhthu-bscd.component.css'
 })
