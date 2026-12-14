@@ -620,7 +620,7 @@ namespace api.Controllers
         }
 
         [Authorize(Roles ="ADMIN")]
-        [RequestSizeLimit(50 * 1024 * 1024)]
+        [RequestSizeLimit(100 * 1024 * 1024)]
         [HttpPost("ImportXMLHospitalData")]
         public async Task<IActionResult> ImportXMLHospitalData([FromForm] IFormFile file)
         {
@@ -693,7 +693,7 @@ namespace api.Controllers
             var settings = new XmlReaderSettings
             {
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
-                MaxCharactersInDocument = 50 * 1024 * 1024
+                MaxCharactersInDocument = 100 * 1024 * 1024
             };
             try
             {

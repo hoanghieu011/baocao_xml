@@ -38,7 +38,7 @@ export async function decodeHisXml(raw: Blob): Promise<{ decoded: Blob | null; r
     report.errors++; report.issues.push({ index, type, maLk, message });
   };
   try {
-    if (!raw.size || raw.size > 50 * 1024 * 1024) throw new Error('XML gốc rỗng hoặc vượt quá 50 MB.');
+    if (!raw.size || raw.size > 100 * 1024 * 1024) throw new Error('XML gốc rỗng hoặc vượt quá 100 MB.');
     const document = parseXml(new TextDecoder('utf-8', { fatal: true }).decode(await raw.arrayBuffer()));
     const contents = Array.from(document.getElementsByTagName('NOIDUNGFILE'));
     if (!contents.length) issue(0, '', '', 'Không tìm thấy thẻ NOIDUNGFILE.');

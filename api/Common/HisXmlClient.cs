@@ -16,7 +16,7 @@ public sealed class HisXmlClient : IDisposable
   public HisXmlClient(HttpMessageHandler? handler = null)
   {
     client = new HttpClient(handler ?? new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
-    { Timeout = TimeSpan.FromSeconds(120), MaxResponseContentBufferSize = 50 * 1024 * 1024 };
+    { Timeout = TimeSpan.FromSeconds(120), MaxResponseContentBufferSize = 100 * 1024 * 1024 };
   }
 
   private static string Json(object value) => JsonSerializer.Serialize(value);
@@ -156,7 +156,7 @@ public sealed class HisXmlClient : IDisposable
         container!.Add(r.MaLks.Select(id => collected[id]));
         foreach (var count in merged.Descendants("SOLUONGHOSO")) count.Value = collected.Count.ToString(CultureInfo.InvariantCulture);
         var bytes = Encoding.UTF8.GetBytes(merged.ToString());
-        if (bytes.Length > 50 * 1024 * 1024) throw new InvalidDataException("Lô XML vượt quá giới hạn 50 MB.");
+        if (bytes.Length > 100 * 1024 * 1024) throw new InvalidDataException("Lô XML vượt quá giới hạn 100 MB.");
         return bytes;
       }
     }
@@ -170,7 +170,7 @@ public sealed class HisXmlClient : IDisposable
   private static XDocument ParseXml(string value)
   {
     using var reader = XmlReader.Create(new StringReader(value), new XmlReaderSettings
-    { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 50 * 1024 * 1024 });
+    { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 100 * 1024 * 1024 });
     return XDocument.Load(reader);
   }
 

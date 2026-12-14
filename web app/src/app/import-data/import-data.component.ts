@@ -161,7 +161,7 @@ export class ImportDataComponent implements OnDestroy, OnInit {
       return 0;
     }
     if (this.formUpload.controls.importType.value === 'XML') {
-      return 50 * 1024 * 1024;
+      return 100 * 1024 * 1024;
     }
     return this.formUpload.controls.importType.value ? 1024 * 1024 : 0;
   }

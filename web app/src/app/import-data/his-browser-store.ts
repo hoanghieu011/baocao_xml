@@ -72,7 +72,7 @@ export class HisBrowserStore {
   async save(scope: string, request: Pick<HisFetchRequest, 'year' | 'month' | 'cskcb' | 'locTheo'>, raw: Blob,
     recordCount: number, name?: string): Promise<HisLocalFile> {
     if (!scope) throw new Error('Chưa xác định được tài khoản cho kho XML.');
-    if (!raw.size || raw.size > 50 * 1024 * 1024) throw new Error('File XML phải có dữ liệu và không quá 50 MB.');
+    if (!raw.size || raw.size > 100 * 1024 * 1024) throw new Error('File XML phải có dữ liệu và không quá 100 MB.');
     if (!crypto.subtle) throw new Error('Hãy mở ứng dụng bằng HTTPS hoặc localhost để sử dụng kho XML.');
     const digest = async (bytes: ArrayBuffer): Promise<string> => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
       .map(value => value.toString(16).padStart(2, '0')).join('');
