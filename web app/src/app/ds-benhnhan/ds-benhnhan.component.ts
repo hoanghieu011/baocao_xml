@@ -1,10 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChiTietChiPhiComponent } from './chi-tiet-chi-phi/chi-tiet-chi-phi.component';
+import { PatientDialogComponent } from './patient-dialog/patient-dialog.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DateInputComponent } from '../shared/date-input/date-input.component';
 import { BenhNhanService, Dvkt, Thuoc } from '../services/benh-nhan.service';
 import { BorderDirective, TableDirective } from '@coreui/angular';
 import { ToastModule } from '@coreui/angular';
+import { cilCash, cilContact, cilHospital, cilInfo, cilMedicalCross, cilShieldAlt } from '@coreui/icons';
+import { IconDirective } from '@coreui/icons-angular';
 import { Subscription } from 'rxjs';
 
 interface BenhNhan {
@@ -88,14 +92,17 @@ interface PatientField {
 
 interface PatientFieldGroup {
   title: string;
-  icon: string;
+  icon: string[];
   fields: PatientField[];
 }
 
 @Component({
   selector: 'app-ds-benhnhan',
   standalone: true,
-  imports: [CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule, DateInputComponent],
+  imports: [
+    CommonModule, FormsModule, TableDirective, BorderDirective, ToastModule, IconDirective,
+    DateInputComponent, ChiTietChiPhiComponent, PatientDialogComponent
+  ],
   templateUrl: './ds-benhnhan.component.html',
   styleUrls: ['./ds-benhnhan.component.css']
 })
@@ -115,12 +122,11 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
   loading = false;
 
   selectedBN: BenhNhan | null = null;
-  showModal = false;
 
   selectedDvktPatient: BenhNhan | null = null;
   dsDvkt: Dvkt[] = [];
-  showDvktModal = false;
   dvktLoading = false;
+  dvktLoadError = false;
   dvktPageNumber = 1;
   dvktPageSize = 50;
   dvktTotalRecords = 0;
@@ -128,8 +134,8 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
 
   selectedThuocPatient: BenhNhan | null = null;
   dsThuoc: Thuoc[] = [];
-  showThuocModal = false;
   thuocLoading = false;
+  thuocLoadError = false;
   thuocPageNumber = 1;
   thuocPageSize = 50;
   thuocTotalRecords = 0;
@@ -237,11 +243,9 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
 
   onRowClick(bn: BenhNhan) {
     this.selectedBN = bn;
-    this.showModal = true;
   }
 
   closeModal() {
-    this.showModal = false;
     this.selectedBN = null;
   }
 
@@ -252,7 +256,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
     }
 
     this.selectedDvktPatient = bn;
-    this.showDvktModal = true;
     this.dvktPageNumber = 1;
     this.dvktTotalRecords = 0;
     this.dsDvkt = [];
@@ -262,7 +265,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
   closeDvktModal() {
     this.dvktRequest?.unsubscribe();
     this.dvktLoading = false;
-    this.showDvktModal = false;
     this.selectedDvktPatient = null;
     this.dsDvkt = [];
     this.dvktPageNumber = 1;
@@ -278,6 +280,7 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
 
     this.dvktRequest?.unsubscribe();
     this.dvktLoading = true;
+    this.dvktLoadError = false;
     this.dsDvkt = [];
     this.dvktRequest = this.benhNhanService.getDsDvktByMaLk(
       maLk,
@@ -292,7 +295,7 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
         this.dvktLoading = false;
       },
       error: () => {
-        this.addToast('Không thể tải danh sách dịch vụ kỹ thuật');
+        this.dvktLoadError = true;
         this.dvktLoading = false;
       }
     });
@@ -319,10 +322,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
     this.loadDvkt();
   }
 
-  dvktRowIndex(i: number) {
-    return (this.dvktPageNumber - 1) * this.dvktPageSize + i + 1;
-  }
-
   openThuocModal(bn: BenhNhan) {
     if (!bn.ma_lk) {
       this.addToast('Không tìm thấy mã liên kết của bệnh nhân');
@@ -330,7 +329,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
     }
  
     this.selectedThuocPatient = bn;
-    this.showThuocModal = true;
     this.thuocPageNumber = 1;
     this.thuocTotalRecords = 0;
     this.dsThuoc = [];
@@ -340,7 +338,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
   closeThuocModal() {
     this.thuocRequest?.unsubscribe();
     this.thuocLoading = false;
-    this.showThuocModal = false;
     this.selectedThuocPatient = null;
     this.dsThuoc = [];
     this.thuocPageNumber = 1;
@@ -356,6 +353,7 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
  
     this.thuocRequest?.unsubscribe();
     this.thuocLoading = true;
+    this.thuocLoadError = false;
     this.dsThuoc = [];
     this.thuocRequest = this.benhNhanService.getDsThuocByMaLk(
       maLk,
@@ -370,7 +368,7 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
         this.thuocLoading = false;
       },
       error: () => {
-        this.addToast('Không thể tải danh sách thuốc');
+        this.thuocLoadError = true;
         this.thuocLoading = false;
       }
     });
@@ -397,10 +395,6 @@ export class DsBenhnhanComponent implements OnDestroy, OnInit {
     this.loadThuoc();
   }
  
-  thuocRowIndex(i: number) {
-    return (this.thuocPageNumber - 1) * this.thuocPageSize + i + 1;
-  }
-
   // helper hiển thị ngày theo format dd/MM/yyyy
 formatDate(value: any): string {
   if (!value) return '-';
@@ -430,7 +424,7 @@ formatDate(value: any): string {
   patientFieldGroups: PatientFieldGroup[] = [
     {
       title: 'Thông tin hành chính',
-      icon: 'bi-person-vcard',
+      icon: cilContact,
       fields: [
         { key: 'ma_bn', label: 'Mã BN' },
         { key: 'ho_ten', label: 'Họ tên', wide: true },
@@ -450,7 +444,7 @@ formatDate(value: any): string {
     },
     {
       title: 'Thông tin BHYT',
-      icon: 'bi-shield-check',
+      icon: cilShieldAlt,
       fields: [
         { key: 'ma_the_bhyt', label: 'Mã BHYT', wide: true },
         { key: 'ma_dkbd', label: 'Mã ĐKBD' },
@@ -464,7 +458,7 @@ formatDate(value: any): string {
     },
     {
       title: 'Tiếp nhận và ra viện',
-      icon: 'bi-hospital',
+      icon: cilHospital,
       fields: [
         { key: 'ma_lk', label: 'Mã LK' },
         { key: 'ngay_vao', label: 'Ngày vào viện', format: 'date' },
@@ -484,7 +478,7 @@ formatDate(value: any): string {
     },
     {
       title: 'Chẩn đoán và điều trị',
-      icon: 'bi-clipboard2-pulse',
+      icon: cilMedicalCross,
       fields: [
         { key: 'chan_doan_vao', label: 'Chẩn đoán vào', wide: true },
         { key: 'chan_doan_rv', label: 'Chẩn đoán ra viện', wide: true },
@@ -502,7 +496,7 @@ formatDate(value: any): string {
     },
     {
       title: 'Thông tin thanh toán',
-      icon: 'bi-cash-stack',
+      icon: cilCash,
       fields: [
         { key: 'ngay_ttoan', label: 'Ngày thanh toán', format: 'date' },
         { key: 'nam_qt', label: 'Năm QT' },
@@ -520,7 +514,7 @@ formatDate(value: any): string {
     },
     {
       title: 'Thông tin bổ sung',
-      icon: 'bi-info-circle',
+      icon: cilInfo,
       fields: [
         { key: 'can_nang', label: 'Cân nặng' },
         { key: 'can_nang_con', label: 'Cân nặng con' },

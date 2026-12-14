@@ -1,0 +1,119 @@
+<app-patient-dialog [kind]="kind" [patient]="patient" (closed)="closed.emit()">
+  <div class="detail-bar">
+    <div role="tablist" aria-label="Loại chi phí">
+      <button
+        type="button"
+        role="tab"
+        class="detail-tab"
+        [id]="kind + '-tab'"
+        aria-selected="true"
+        [attr.aria-controls]="kind + '-panel'"
+        (click)="panel.focus()"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          @if (kind === 'dvkt') {
+            <path d="M5 3H3v5a5 5 0 0 0 10 0V3h-2M8 13v2a6 6 0 0 0 12 0v-3" />
+            <circle cx="20" cy="9.5" r="2.5" />
+          } @else {
+            <path d="M4 12 12 4a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8ZM8 8l8 8" />
+          }
+        </svg>
+        {{ title }}
+      </button>
+    </div>
+    <span class="detail-unit">Đơn vị tiền tệ · VND</span>
+  </div>
+
+  <div #panel class="detail-modal-body" role="tabpanel" tabindex="0"
+       [id]="kind + '-panel'" [attr.aria-labelledby]="kind + '-tab'">
+    <table class="detail-table" role="table" [attr.aria-label]="title">
+      <colgroup>
+        <col class="col-index" />
+        <col class="col-name" />
+        <col class="col-quantity" />
+        <col class="col-money" span="5" />
+        <col class="col-rate" />
+      </colgroup>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="index-cell">STT</th>
+          <th scope="col" role="columnheader" class="name-heading">{{ kind === 'dvkt' ? 'Tên dịch vụ' : 'Tên thuốc' }}</th>
+          <th scope="col" role="columnheader" aria-label="Số lượng">SL</th>
+          <th scope="col" role="columnheader">{{ kind === 'dvkt' ? 'Đơn giá BV' : 'Đơn giá' }}</th>
+          <th scope="col" role="columnheader">{{ kind === 'dvkt' ? 'Đơn giá BH' : 'Thành tiền BH' }}</th>
+          <th scope="col" role="columnheader">BHYT trả</th>
+          <th scope="col" role="columnheader">BN cùng trả</th>
+          <th scope="col" role="columnheader">BN tự trả</th>
+          <th scope="col" role="columnheader">Tỷ lệ</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        @if (loading || loadError || rows.length === 0) {
+          <tr class="detail-state" role="row">
+            <td colspan="9" role="cell">
+              @if (loading) {
+                <span role="status">
+                  <span class="spinner-border spinner-border-sm text-primary me-2" aria-hidden="true"></span>
+                  Đang tải dữ liệu
+                </span>
+              } @else if (loadError) {
+                <p role="alert" class="mb-2">Không thể tải danh sách {{ title | lowercase }}</p>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="retry.emit()">Thử lại</button>
+              } @else {
+                <span role="status">Không có dữ liệu {{ title | lowercase }}</span>
+              }
+            </td>
+          </tr>
+        }
+        @for (row of rows; track $index) {
+          <tr class="detail-row" role="row">
+            <td role="cell" class="index-cell">{{ row.stt ?? (offset + $index + 1) }}</td>
+            <td role="cell" class="name-cell">
+              <span class="detail-name">{{ row.name || '—' }}</span>
+              <span *ngIf="row.note" class="detail-note">{{ row.note }}</span>
+            </td>
+            <td role="cell" class="quantity-cell" data-label="SL">{{ (row.soLuong | number:'1.0-2') ?? '—' }}</td>
+            <td role="cell" [attr.data-label]="kind === 'dvkt' ? 'Đơn giá BV' : 'Đơn giá'">
+              {{ (row.donGia | number:'1.0-2') ?? '—' }}
+            </td>
+            <td role="cell" [attr.data-label]="kind === 'dvkt' ? 'Đơn giá BH' : 'Thành tiền BH'">
+              {{ (row.giaTriBh | number:'1.0-2') ?? '—' }}
+            </td>
+            <td role="cell" data-label="BHYT trả">{{ (row.bhytTra | number:'1.0-2') ?? '—' }}</td>
+            <td role="cell" data-label="BN cùng trả">{{ (row.bncct | number:'1.0-2') ?? '—' }}</td>
+            <td role="cell" data-label="BN tự trả">{{ (row.bnTra | number:'1.0-2') ?? '—' }}</td>
+            <td role="cell" data-label="Tỷ lệ">
+              {{ row.tyLeThanhToan === null ? '—' : (row.tyLeThanhToan | number:'1.0-2') + '%' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="detail-modal-footer">
+    <div class="detail-pager">
+      <button type="button" class="detail-action" aria-label="Trang trước"
+              [disabled]="loading || loadError || pageNumber <= 1" (click)="previousPage.emit()">
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <span class="detail-page-summary" aria-live="polite">
+        @if (!loading && !loadError) {
+          {{ rows.length ? (offset + 1 | number) + '–' + (offset + rows.length | number) : '0' }} / {{ totalRecords | number }}
+        } @else {
+          —
+        }
+      </span>
+      <button type="button" class="detail-action" aria-label="Trang sau"
+              [disabled]="loading || loadError || pageNumber * pageSize >= totalRecords" (click)="nextPage.emit()">
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    <select class="detail-size" aria-label="Số dòng mỗi trang" [id]="kind + 'PageSize'"
+            [ngModel]="pageSize" [disabled]="loading" (ngModelChange)="pageSizeChange.emit($event)">
+      <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }} dòng/trang</option>
+    </select>
+    <button type="button" class="detail-action detail-close" (click)="closed.emit()">Đóng</button>
+  </footer>
+</app-patient-dialog>
